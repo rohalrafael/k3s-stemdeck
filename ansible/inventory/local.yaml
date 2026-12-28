@@ -1,0 +1,14 @@
+all:
+  vars:
+    ansible_user: ubuntu
+  children:
+    server:
+      hosts:
+        control:
+          ansible_host: 10.10.10.10
+    agent:
+      hosts:
+        light:
+          ansible_host: 10.10.10.11
+        heavy:
+          ansible_host: 10.10.10.12
