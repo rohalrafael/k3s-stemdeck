@@ -24,6 +24,7 @@ import (
 const (
 	lightQueue      = "jobs:light"
 	statusKeyPrefix = "song:"
+	errorSuffix     = ":error"
 )
 
 // The extension only finds honest mistakes early. The worker proves that the file is audio when it decodes it.
@@ -38,6 +39,7 @@ type server struct {
 func (s *server) routes() http.Handler {
 	mux := http.NewServeMux()
 	mux.HandleFunc("POST /songs", s.upload)
+	mux.HandleFunc("GET /songs/{song_id}", s.status)
 	return mux
 }
 
@@ -72,9 +74,7 @@ func (s *server) upload(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
-	w.Header().Set("Content-Type", "application/json")
-	w.WriteHeader(http.StatusAccepted)
-	json.NewEncoder(w).Encode(map[string]string{"song_id": songID})
+	writeJSON(w, http.StatusAccepted, map[string]string{"song_id": songID})
 }
 
 // filePart reads the form as a stream, so that a large song does not fill the memory.
@@ -153,4 +153,17 @@ func refuseUpload(w http.ResponseWriter, err error) {
 	default:
 		http.Error(w, `send the song as form field "file"`, http.StatusBadRequest)
 	}
+}
+
+// writeJSON encodes before it sends the status code, so that an encoding error can still become a 500.
+func writeJSON(w http.ResponseWriter, code int, value any) {
+	body, err := json.Marshal(value)
+	if err != nil {
+		log.Printf("encode response: %v", err)
+		http.Error(w, "internal error", http.StatusInternalServerError)
+		return
+	}
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(code)
+	w.Write(append(body, '\n'))
 }
