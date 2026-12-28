@@ -1,4 +1,4 @@
-"""Reads a song and finds its BPM."""
+"""Reads a song and finds its BPM and its key."""
 
 import os
 
@@ -36,3 +36,11 @@ def find_bpm(audio: np.ndarray) -> dict:
     if not MIN_BPM <= bpm <= MAX_BPM:
         raise BadSong("no beat found")
     return {"bpm": round(float(bpm), 1)}
+
+
+def find_key(audio: np.ndarray) -> dict:
+    key, scale, strength = es.KeyExtractor(sampleRate=SAMPLE_RATE)(audio)
+    # Essentia gives A minor with strength 0 for silence.
+    if strength <= 0:
+        raise BadSong("no key found")
+    return {"key": f"{key} {scale}"}

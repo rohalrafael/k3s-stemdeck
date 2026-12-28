@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 import analysis
-from analysis import BadSong, find_bpm, load_audio
+from analysis import BadSong, find_bpm, find_key, load_audio
 
 SAMPLE_RATE = 44100
 
@@ -24,6 +24,16 @@ def drum_loop(bpm, seconds=30):
             start = int(time * beat_length * SAMPLE_RATE)
             samples[start : start + len(sound)] += sound
     return samples[: seconds * SAMPLE_RATE].astype(np.float32)
+
+
+def chords(*roots_and_scales, seconds=2):
+    """One triad after the other. The root is in semitones above A."""
+    t = np.arange(seconds * SAMPLE_RATE) / SAMPLE_RATE
+    song = []
+    for root, scale in roots_and_scales:
+        notes = (root, root + (3 if scale == "minor" else 4), root + 7)
+        song.append(sum(0.2 * np.sin(2 * np.pi * 220 * 2 ** (note / 12) * t) for note in notes))
+    return np.tile(np.concatenate(song), 3).astype(np.float32)
 
 
 def write_wav(path, samples):
@@ -47,6 +57,22 @@ def test_finds_bpm_of_a_file(tmp_path, bpm):
 def test_refuses_song_without_beat():
     with pytest.raises(BadSong, match="no beat found"):
         find_bpm(np.zeros(30 * SAMPLE_RATE, dtype=np.float32))
+
+
+@pytest.mark.parametrize(
+    "key, audio",
+    [
+        ("E minor", chords((7, "minor"), (0, "minor"), (2, "major"), (7, "minor"))),
+        ("C major", chords((3, "major"), (8, "major"), (10, "major"), (3, "major"))),
+    ],
+)
+def test_finds_key(key, audio):
+    assert find_key(audio) == {"key": key}
+
+
+def test_refuses_silence_for_key():
+    with pytest.raises(BadSong, match="no key found"):
+        find_key(np.zeros(30 * SAMPLE_RATE, dtype=np.float32))
 
 
 def test_refuses_file_that_is_not_audio(tmp_path):

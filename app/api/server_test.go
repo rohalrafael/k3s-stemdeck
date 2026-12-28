@@ -75,7 +75,7 @@ func queueLength(t *testing.T, s *server) int64 {
 	return n
 }
 
-func TestUploadSavesSongAndQueuesJob(t *testing.T) {
+func TestUploadSavesSongAndQueuesJobs(t *testing.T) {
 	s := newTestServer(t, testRedisAddr)
 	before := queueLength(t, s)
 
@@ -103,23 +103,25 @@ func TestUploadSavesSongAndQueuesJob(t *testing.T) {
 	}
 
 	status, err := s.redis.HGetAll(t.Context(), "song:"+response.SongID).Result()
-	if err != nil || len(status) != 1 || status["bpm"] != "queued" {
-		t.Errorf("got status %v (error %v), want bpm queued", status, err)
+	if err != nil || len(status) != 2 || status["bpm"] != "queued" || status["key"] != "queued" {
+		t.Errorf("got status %v (error %v), want bpm and key queued", status, err)
 	}
 
-	if added := queueLength(t, s) - before; added != 1 {
-		t.Fatalf("got %d new jobs, want 1", added)
+	if added := queueLength(t, s) - before; added != 2 {
+		t.Fatalf("got %d new jobs, want 2", added)
 	}
-	entries, err := s.redis.XRevRangeN(t.Context(), "jobs:light", "+", "-", 1).Result()
+	entries, err := s.redis.XRevRangeN(t.Context(), "jobs:light", "+", "-", 2).Result()
 	if err != nil {
 		t.Fatal(err)
 	}
-	var got job.Job
-	if err := json.Unmarshal([]byte(entries[0].Values["job"].(string)), &got); err != nil {
-		t.Fatal(err)
-	}
-	if want := job.New(response.SongID, "bpm", input); got != want {
-		t.Errorf("got job %+v, want %+v", got, want)
+	for i, jobType := range []string{"key", "bpm"} { // The newest job comes first.
+		var got job.Job
+		if err := json.Unmarshal([]byte(entries[i].Values["job"].(string)), &got); err != nil {
+			t.Fatal(err)
+		}
+		if want := job.New(response.SongID, jobType, input); got != want {
+			t.Errorf("got job %+v, want %+v", got, want)
+		}
 	}
 }
 

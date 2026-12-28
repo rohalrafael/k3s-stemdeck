@@ -61,7 +61,7 @@ func TestStatusAfterUploadIsQueued(t *testing.T) {
 
 	rec := get(s, "/songs/"+uploaded.SongID)
 
-	checkResponse(t, rec, `{"song_id":"`+uploaded.SongID+`","jobs":{"bpm":{"status":"queued"}}}`)
+	checkResponse(t, rec, `{"song_id":"`+uploaded.SongID+`","jobs":{"bpm":{"status":"queued"},"key":{"status":"queued"}}}`)
 }
 
 func TestStatusShowsResultAndError(t *testing.T) {

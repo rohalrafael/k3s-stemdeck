@@ -1,6 +1,6 @@
 # Infrastructure
 
-**This is the plan.** The cluster does not exist yet. Today, the API, Redis and the BPM worker run on one computer with `compose.yaml`.
+**This is the plan.** The cluster does not exist yet. Today, the API, Redis and the light worker run on one computer with `compose.yaml`.
 
 ```
      ┌──────────────┐                   ┌───────┐

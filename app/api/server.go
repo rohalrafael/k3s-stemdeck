@@ -27,6 +27,9 @@ const (
 	errorSuffix     = ":error"
 )
 
+// Each upload gets one job of each type.
+var lightJobs = []string{"bpm", "key"}
+
 // The extension only finds honest mistakes early. The worker proves that the file is audio when it decodes it.
 var allowedExtensions = []string{".wav", ".mp3", ".flac", ".m4a", ".ogg", ".aiff"}
 
@@ -67,9 +70,9 @@ func (s *server) upload(w http.ResponseWriter, r *http.Request) {
 		refuseUpload(w, err)
 		return
 	}
-	if err := s.queueJob(r, job.New(songID, "bpm", input)); err != nil {
+	if err := s.queueJobs(r, songID, input); err != nil {
 		removeSong(songDir)
-		log.Printf("queue job for song %s: %v", songID, err)
+		log.Printf("queue jobs for song %s: %v", songID, err)
 		http.Error(w, "the job queue is not available, try again later", http.StatusServiceUnavailable)
 		return
 	}
@@ -125,15 +128,17 @@ func removeSong(dir string) {
 	}
 }
 
-// queueJob uses one transaction, so that a job never exists without its status, or a status without its job.
-func (s *server) queueJob(r *http.Request, j job.Job) error {
-	message, err := json.Marshal(j)
-	if err != nil {
-		return err
-	}
-	_, err = s.redis.TxPipelined(r.Context(), func(tx redis.Pipeliner) error {
-		tx.HSet(r.Context(), statusKeyPrefix+j.SongID, j.Type, "queued")
-		tx.XAdd(r.Context(), &redis.XAddArgs{Stream: lightQueue, Values: []any{"job", message}})
+// queueJobs uses one transaction, so that a job never exists without its status, or a status without its job.
+func (s *server) queueJobs(r *http.Request, songID, input string) error {
+	_, err := s.redis.TxPipelined(r.Context(), func(tx redis.Pipeliner) error {
+		for _, jobType := range lightJobs {
+			message, err := json.Marshal(job.New(songID, jobType, input))
+			if err != nil {
+				return err
+			}
+			tx.HSet(r.Context(), statusKeyPrefix+songID, jobType, "queued")
+			tx.XAdd(r.Context(), &redis.XAddArgs{Stream: lightQueue, Values: []any{"job", message}})
+		}
 		return nil
 	})
 	return err

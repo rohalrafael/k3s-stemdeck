@@ -10,14 +10,17 @@ from pathlib import Path
 
 import redis
 
-from analysis import BadSong, find_bpm, load_audio
+from analysis import BadSong, find_bpm, find_key, load_audio
 from job import Job, parse_job
 
 JOB_VERSION = 1
 GROUP = "workers"
 MAX_ATTEMPTS = 3
 
-ANALYSES = {"bpm": lambda path: find_bpm(load_audio(path))}
+ANALYSES = {
+    "bpm": lambda path: find_bpm(load_audio(path)),
+    "key": lambda path: find_key(load_audio(path)),
+}
 
 log = logging.getLogger("worker")
 

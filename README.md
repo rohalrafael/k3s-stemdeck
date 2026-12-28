@@ -1,6 +1,6 @@
 # Song analyser
 
-Upload a song and get its BPM. The key and the isolated vocals are planned.
+Upload a song and get its BPM and its key. The isolated vocals are planned.
 
 The infrastructure is the main part of this project: a small k3s cluster with job queues, shared storage and monitoring. See [k8s/README.md](k8s/README.md) for the design.
 
