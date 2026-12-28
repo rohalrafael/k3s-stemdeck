@@ -1,5 +1,6 @@
 all:
   vars:
+    cluster_network: 10.10.10.0/24
     ansible_user: ubuntu
   children:
     server:
