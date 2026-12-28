@@ -15,3 +15,9 @@ RUN uv sync --locked --no-dev --no-cache
 FROM base AS test
 RUN uv sync --locked --no-cache
 CMD ["pytest", "-q", "-p", "no:cacheprovider"]
+
+FROM base AS worker
+COPY *.py ./
+# The API must use the same user, because both write to the shared storage.
+USER 1000:1000
+CMD ["python", "worker.py"]
