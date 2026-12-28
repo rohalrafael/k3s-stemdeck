@@ -3,7 +3,10 @@ name = "windhelm-workers"
 version = "0.1.0"
 # The current Essentia release has packages only for Python 3.14.
 requires-python = "==3.14.*"
-dependencies = []
+dependencies = [
+    "essentia==2.1b6.dev1438",
+    "numpy>=2.5.5",
+]
 
 [dependency-groups]
 dev = [

@@ -1,0 +1,38 @@
+"""Reads a song and finds its BPM."""
+
+import os
+
+import essentia.standard as es
+import numpy as np
+
+SAMPLE_RATE = 44100  # RhythmExtractor2013 accepts only this rate.
+# A small compressed file can contain many hours of audio and fill the memory.
+MAX_SECONDS = 20 * 60
+# The default search range of RhythmExtractor2013.
+MIN_BPM, MAX_BPM = 40, 208
+
+
+class BadSong(Exception):
+    """The song itself is the problem, so a second try cannot help."""
+
+
+def load_audio(path) -> np.ndarray:
+    """Return the song as mono samples."""
+    # Essentia gives the same error for a missing file and for a bad file, but a missing file can come back.
+    os.stat(path)
+    try:
+        # One second more than the limit is enough to see that a song is too long.
+        audio = es.EasyLoader(filename=str(path), sampleRate=SAMPLE_RATE, endTime=MAX_SECONDS + 1)()
+    except RuntimeError as error:
+        raise BadSong("cannot read audio") from error
+    if len(audio) > MAX_SECONDS * SAMPLE_RATE:
+        raise BadSong(f"song is longer than {MAX_SECONDS // 60} minutes")
+    return audio
+
+
+def find_bpm(audio: np.ndarray) -> dict:
+    bpm = es.RhythmExtractor2013(method="multifeature", minTempo=MIN_BPM, maxTempo=MAX_BPM)(audio)[0]
+    # Essentia gives a BPM of more than 700 for silence.
+    if not MIN_BPM <= bpm <= MAX_BPM:
+        raise BadSong("no beat found")
+    return {"bpm": round(float(bpm), 1)}
