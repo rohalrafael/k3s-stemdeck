@@ -1,0 +1,33 @@
+# Terraform: state and variable files can contain secrets in plain text.
+# .terraform.lock.hcl is committed on purpose: it pins the provider versions.
+*.tfstate*
+*.tfvars
+.terraform/
+
+# Secrets and cluster access
+.env
+kubeconfig*
+*.kubeconfig
+k3s.yaml
+id_rsa*
+id_ed25519*
+*.pem
+*.key
+
+# Audio: my own music, and too large for Git
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.ogg
+*.aif
+*.aiff
+
+# Model weights: too large for Git
+*.ckpt
+*.th
+*.onnx
+
+# Python
+.venv/
+__pycache__/

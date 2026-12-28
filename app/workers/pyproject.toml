@@ -1,0 +1,11 @@
+[project]
+name = "windhelm-workers"
+version = "0.1.0"
+# The current Essentia release has packages only for Python 3.14.
+requires-python = "==3.14.*"
+dependencies = []
+
+[dependency-groups]
+dev = [
+    "pytest>=9.2.0",
+]
