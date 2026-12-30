@@ -5,6 +5,8 @@ metadata:
   namespace: stemdeck
 spec:
   replicas: 1
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app: stemdeck
@@ -16,6 +18,12 @@ spec:
       containers:
       - name: app
         image: ghcr.io/stemdeckapp/stemdeck:0.23.2
+        resources:
+          requests:
+            memory: "4Gi"
+        readinessProbe:
+          tcpSocket:
+            port: 8000
         ports:
         - containerPort: 8000
         volumeMounts:
