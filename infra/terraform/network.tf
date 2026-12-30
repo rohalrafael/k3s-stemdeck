@@ -1,5 +1,5 @@
 resource "hcloud_network" "cluster" {
-  name     = "windhelm"
+  name     = "k3s-stemdeck"
   ip_range = "10.10.10.0/24"
 }
 

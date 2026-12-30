@@ -2,7 +2,7 @@ apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
   name: songs-claim
-  namespace: windhelm
+  namespace: stemdeck
 spec:
   accessModes:
     - ReadWriteMany

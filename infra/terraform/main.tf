@@ -20,5 +20,5 @@ resource "hcloud_server" "node" {
     ip        = each.value.ip
   }
 
-  firewall_ids = [hcloud_firewall.windhelm.id]
+  firewall_ids = [hcloud_firewall.cluster.id]
 }

@@ -1,5 +1,5 @@
-resource "hcloud_firewall" "windhelm" {
-  name = "windhelm"
+resource "hcloud_firewall" "cluster" {
+  name = "k3s-stemdeck"
 
   rule {
     description = "SSH"

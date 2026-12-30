@@ -1,4 +1,4 @@
 resource "hcloud_ssh_key" "main" {
-  name       = "windhelm-cluster-ssh"
+  name       = "k3s-stemdeck"
   public_key = file("~/.ssh/windhelm_cluster.pub")
 }

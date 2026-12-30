@@ -2,10 +2,10 @@ apiVersion: v1
 kind: Service
 metadata:
   name: app
-  namespace: windhelm
+  namespace: stemdeck
 spec:
   selector:
-    app: windhelm
+    app: stemdeck
   ports:
     - protocol: TCP
       port: 8000

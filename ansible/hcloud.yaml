@@ -1,2 +1,2 @@
 plugin: hetzner.hcloud.hcloud
-network: windhelm
+network: k3s-stemdeck

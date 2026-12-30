@@ -2,16 +2,16 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: app
-  namespace: windhelm
+  namespace: stemdeck
 spec:
   replicas: 1
   selector:
     matchLabels:
-      app: windhelm
+      app: stemdeck
   template:
     metadata:
       labels:
-        app: windhelm
+        app: stemdeck
     spec:
       containers:
       - name: app

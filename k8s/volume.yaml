@@ -14,5 +14,5 @@ spec:
     - hard
     - nfsvers=4.1
   nfs:
-    path: /srv/windhelm
+    path: /srv/songs
     server: 10.10.10.10
