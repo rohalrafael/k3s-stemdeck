@@ -1,6 +1,11 @@
-"""Reads a song and finds its BPM and its key."""
+"""Reads a song and finds its BPM and its key.
 
+Usage: python analysis.py FILE
+"""
+
+import json
 import os
+import sys
 
 import essentia.standard as es
 import numpy as np
@@ -44,3 +49,30 @@ def find_key(audio: np.ndarray) -> dict:
     if strength <= 0:
         raise BadSong("no key found")
     return {"key": f"{key} {scale}"}
+
+
+ANALYSES = {"bpm": find_bpm, "key": find_key}
+
+
+def analyse_song(path) -> dict:
+    audio = load_audio(path)
+    result, errors = {}, {}
+    for name, analysis in ANALYSES.items():
+        try:
+            result |= analysis(audio)
+        except BadSong as error:
+            # A song without a beat can still have a key.
+            errors[name] = str(error)
+    if errors:
+        result["errors"] = errors
+    return result
+
+
+if __name__ == "__main__":
+    if len(sys.argv) != 2:
+        sys.exit(__doc__)
+    try:
+        answer = analyse_song(sys.argv[1])
+    except BadSong as error:
+        answer = {"error": str(error)}
+    print(json.dumps(answer))

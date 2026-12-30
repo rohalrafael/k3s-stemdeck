@@ -37,7 +37,7 @@
       no_log: true
 
 - name: Install k3s on the agents
-  hosts: light:heavy
+  hosts: worker-1:worker-2
   tasks:
     - name: Download the install script
       ansible.builtin.get_url:

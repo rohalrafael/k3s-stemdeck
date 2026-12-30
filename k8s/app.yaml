@@ -1,0 +1,27 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: app
+  namespace: windhelm
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: windhelm
+  template:
+    metadata:
+      labels:
+        app: windhelm
+    spec:
+      containers:
+      - name: app
+        image: ghcr.io/rohalrafael/windhelm:v0.1.0
+        ports:
+        - containerPort: 8080
+        volumeMounts:
+        - name: songs
+          mountPath: "/data"
+      volumes:
+        - name: songs
+          persistentVolumeClaim:
+            claimName: songs-claim

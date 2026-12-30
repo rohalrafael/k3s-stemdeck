@@ -4,11 +4,15 @@ metadata:
   name: songs
 spec:
   capacity:
-    storage: 10Gi
+    storage: 20Gi
+  volumeMode: Filesystem
   accessModes:
     - ReadWriteMany
   persistentVolumeReclaimPolicy: Retain
   storageClassName: ""
+  mountOptions:
+    - hard
+    - nfsvers=4.1
   nfs:
-    server: 10.10.10.10
     path: /srv/windhelm
+    server: 10.10.10.10

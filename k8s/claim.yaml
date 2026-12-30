@@ -1,13 +1,14 @@
 apiVersion: v1
 kind: PersistentVolumeClaim
 metadata:
-  name: songs
+  name: songs-claim
   namespace: windhelm
 spec:
   accessModes:
     - ReadWriteMany
-  storageClassName: ""
-  volumeName: songs
+  volumeMode: Filesystem
   resources:
     requests:
-      storage: 10Gi
+      storage: 20Gi
+  storageClassName: ""
+  volumeName: songs

@@ -4,7 +4,7 @@ import numpy as np
 import pytest
 
 import analysis
-from analysis import BadSong, find_bpm, find_key, load_audio
+from analysis import BadSong, analyse_song, find_bpm, find_key, load_audio
 
 SAMPLE_RATE = 44100
 
@@ -95,3 +95,14 @@ def test_refuses_song_that_is_too_long(tmp_path, monkeypatch):
 
     with pytest.raises(BadSong, match="longer than"):
         load_audio(song)
+
+
+def test_one_failed_analysis_keeps_the_other_result(tmp_path, monkeypatch):
+    song = write_wav(tmp_path / "song.wav", chords((7, "minor"), (0, "minor"), (2, "major"), (7, "minor")))
+
+    def no_beat(audio):
+        raise BadSong("no beat found")
+
+    monkeypatch.setitem(analysis.ANALYSES, "bpm", no_beat)
+
+    assert analyse_song(song) == {"key": "E minor", "errors": {"bpm": "no beat found"}}

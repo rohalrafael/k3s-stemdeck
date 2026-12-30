@@ -2,26 +2,27 @@
 
 Upload a song and get its BPM and its key. The isolated vocals are planned.
 
-The infrastructure is the main part of this project: a small k3s cluster with job queues, shared storage and monitoring. See [k8s/README.md](k8s/README.md) for the design.
+The infrastructure is the main part of this project: a small k3s cluster at Hetzner that runs several copies of the app, with shared storage for the songs and results.
 
-## Run it
+## Run it on one computer
 
-You need Docker with Compose. Kubernetes is not necessary.
+You need Docker.
 
 ```sh
-docker compose up --build
+docker build -t windhelm app
+docker run --rm -p 127.0.0.1:8080:8080 windhelm
 ```
 
-In a second terminal, upload a song. The answer contains a `song_id`.
+In a second terminal, upload a song. The answer contains the BPM, the key and a `song_id`.
 
 ```sh
 curl -F file=@song.mp3 localhost:8080/songs
 ```
 
-Ask for the result with that ID:
+Ask for the same result again with that ID:
 
 ```sh
 curl localhost:8080/songs/<song_id>
 ```
 
-`docker compose down` stops everything and keeps the songs. Add `-v` to delete them too.
+The songs are deleted when the container stops.
