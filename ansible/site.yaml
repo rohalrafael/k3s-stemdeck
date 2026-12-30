@@ -1,0 +1,88 @@
+- name: Prepare all nodes
+  hosts: all
+  tasks:
+    - name: Install the NFS client
+      ansible.builtin.apt:
+        name: nfs-common
+        update_cache: true
+
+- name: Install k3s on the server
+  hosts: control
+  tasks:
+    - name: Download the install script
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/bin/k3s-install.sh
+        mode: "0700"
+
+    - name: Install k3s
+      ansible.builtin.command:
+        /usr/local/bin/k3s-install.sh
+      args:
+        creates: /usr/local/bin/k3s
+      environment:
+        INSTALL_K3S_VERSION: v1.37.4+k3s1
+        INSTALL_K3S_EXEC: >-
+          server
+          --node-ip {{ hcloud_private_ipv4 }}
+          --flannel-iface enp7s0
+          --tls-san {{ ansible_host }}
+          --disable traefik
+          --disable servicelb
+    
+    - name: Read the join token
+      ansible.builtin.slurp:
+        src: /var/lib/rancher/k3s/server/node-token
+      register: join_token
+      no_log: true
+
+- name: Install k3s on the agents
+  hosts: light:heavy
+  tasks:
+    - name: Download the install script
+      ansible.builtin.get_url:
+        url: https://get.k3s.io
+        dest: /usr/local/bin/k3s-install.sh
+        mode: "0700"
+
+    - name: Join the cluster
+      ansible.builtin.command:
+        /usr/local/bin/k3s-install.sh
+      args:
+        creates: /usr/local/bin/k3s
+      environment:
+        INSTALL_K3S_VERSION: v1.37.4+k3s1
+        K3S_URL: https://{{ hostvars['control'].hcloud_private_ipv4 }}:6443
+        K3S_TOKEN: "{{ hostvars['control'].join_token.content | b64decode | trim }}"
+        INSTALL_K3S_EXEC: >-
+          agent
+          --node-ip {{ hcloud_private_ipv4 }}
+          --flannel-iface enp7s0
+          --node-label workload={{ inventory_hostname }}
+
+- name: Set up shared folder with NFS
+  hosts: control
+  tasks:
+    - name: Install the NFS server
+      ansible.builtin.apt:
+        name: nfs-kernel-server
+        update_cache: true
+    
+    - name: Create the shared folder
+      ansible.builtin.file:
+        path: /srv/windhelm
+        state: directory
+        owner: 1000
+        group: 1000
+        mode: "0755"
+
+    - name: Restrict to private network
+      ansible.builtin.copy:
+        content: "/srv/windhelm 10.10.10.0/24(rw,sync,no_subtree_check)\n"
+        dest: /etc/exports
+      notify: Apply changes from /etc/exports
+
+  handlers:
+    - name: Apply changes from /etc/exports
+      ansible.builtin.command:
+        exportfs -ra
