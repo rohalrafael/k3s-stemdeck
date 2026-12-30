@@ -4,7 +4,7 @@ metadata:
   name: app
   namespace: windhelm
 spec:
-  replicas: 3
+  replicas: 1
   selector:
     matchLabels:
       app: windhelm
@@ -15,12 +15,19 @@ spec:
     spec:
       containers:
       - name: app
-        image: ghcr.io/rohalrafael/windhelm:v0.1.0
+        image: ghcr.io/stemdeckapp/stemdeck:0.23.2
         ports:
-        - containerPort: 8080
+        - containerPort: 8000
         volumeMounts:
         - name: songs
-          mountPath: "/data"
+          mountPath: "/app/jobs"
+        env:
+        - name: PUID
+          value: "1000"
+        - name: PGID
+          value: "1000"
+        - name: STEMDECK_PERSIST_LIBRARY
+          value: "1"
       volumes:
         - name: songs
           persistentVolumeClaim:

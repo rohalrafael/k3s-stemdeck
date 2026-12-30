@@ -1,28 +1,9 @@
-# Song analyser
+# Windhelm
 
-Upload a song and get its BPM and its key. The isolated vocals are planned.
+A small k3s cluster at Hetzner, built to learn Terraform, Ansible and Kubernetes. It runs [StemDeck](https://github.com/stemdeckapp/stemdeck), which finds the BPM and key of a song and isolates the vocals.
 
-The infrastructure is the main part of this project: a small k3s cluster at Hetzner that runs several copies of the app, with shared storage for the songs and results.
-
-## Run it on one computer
-
-You need Docker.
-
-```sh
-docker build -t windhelm app
-docker run --rm -p 127.0.0.1:8080:8080 windhelm
-```
-
-In a second terminal, upload a song. The answer contains the BPM, the key and a `song_id`.
-
-```sh
-curl -F file=@song.mp3 localhost:8080/songs
-```
-
-Ask for the same result again with that ID:
-
-```sh
-curl localhost:8080/songs/<song_id>
-```
-
-The songs are deleted when the container stops.
+| Folder | Purpose |
+|---|---|
+| `infra/terraform` | Creates the servers, the network and the firewall |
+| `ansible` | Installs k3s and the shared folder |
+| `k8s` | Runs StemDeck in the cluster |

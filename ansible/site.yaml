@@ -58,7 +58,6 @@
           agent
           --node-ip {{ hcloud_private_ipv4 }}
           --flannel-iface enp7s0
-          --node-label workload={{ inventory_hostname }}
 
 - name: Set up shared folder with NFS
   hosts: control
